@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Smart Calculator | Premium Futuristic Web App</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#050816',
+                            primary: '#00E5FF',
+                            secondary: '#7B61FF',
+                            accent: '#2563EB',
+                            text: '#FFFFFF'
+                        }
+                    },
+                    fontFamily: {
+                        digital: ['Orbitron', 'monospace'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Style Link -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- FontAwesome / Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Three.js (3D engine) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- GSAP (Animation Engine) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- jsPDF (PDF Export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-brand-bg text-white font-sans overflow-hidden h-full select-none">
+
+    <!-- Three.js Background Canvas -->
+    <canvas id="bg-canvas" class="fixed top-0 left-0 w-full h-full -z-20 pointer-events-none"></canvas>
+    
+    <!-- Glowing background aura shapes -->
+    <div class="fixed top-[20%] left-[20%] w-[30vw] h-[30vw] rounded-full bg-brand-primary opacity-10 filter blur-[150px] -z-10 animate-pulse pointer-events-none"></div>
+    <div class="fixed bottom-[20%] right-[20%] w-[35vw] h-[35vw] rounded-full bg-brand-secondary opacity-10 filter blur-[150px] -z-10 animate-pulse pointer-events-none"></div>
+
+    <!-- Main View Container -->
+    <div class="flex items-center justify-center w-full h-full p-4 relative z-10">
+        
+        <!-- 3D Card Parent Container (GSAP tilts this card) -->
+        <div id="calculator-card-wrapper" class="relative transition-transform duration-100 ease-out">
+            
+            <!-- Glow reflection effect layer -->
+            <div id="card-glow" class="absolute -inset-1 bg-gradient-to-r from-brand-primary to-brand-secondary rounded-3xl opacity-20 blur-xl transition duration-1000 group-hover:opacity-100 pointer-events-none"></div>
+            
+            <!-- Calculator Card itself -->
+            <div id="calculator-card" class="relative w-[380px] sm:w-[420px] rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-2xl shadow-2xl p-6 flex flex-col justify-between overflow-hidden">
+                
+                <!-- Card Reflection Line -->
+                <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent pointer-events-none"></div>
+                
+                <!-- Calculator Top Header Bar -->
+                <div class="flex items-center justify-between mb-4 relative z-10">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-5 h-5 text-brand-primary animate-pulse"></i>
+                        <span class="font-bold tracking-wider text-xs uppercase bg-clip-text text-transparent bg-gradient-to-r from-brand-primary to-brand-secondary">3D Smart Calc</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <!-- Mode Badge RAD/DEG -->
+                        <button id="angle-mode-btn" class="px-2 py-0.5 rounded text-[10px] font-bold tracking-widest border border-brand-primary/20 bg-brand-primary/10 text-brand-primary hover:bg-brand-primary/20 transition-all">
+                            RAD
+                        </button>
+                        <!-- Voice Assistant Trigger -->
+                        <button id="voice-btn" class="p-1.5 rounded-full hover:bg-white/5 text-gray-400 hover:text-brand-primary transition-all relative group" title="Voice Commands">
+                            <i data-lucide="mic" class="w-4 h-4"></i>
+                            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-500 rounded-full hidden" id="voice-indicator"></span>
+                        </button>
+                        <!-- Statistics Panel Button -->
+                        <button id="stats-panel-btn" class="p-1.5 rounded-full hover:bg-white/5 text-gray-400 hover:text-brand-secondary transition-all" title="Statistics">
+                            <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                        </button>
+                        <!-- History Drawer Button -->
+                        <button id="history-panel-btn" class="p-1.5 rounded-full hover:bg-white/5 text-gray-400 hover:text-brand-primary transition-all" title="History">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                        </button>
+                        <!-- Settings Dialog Button -->
+                        <button id="settings-btn" class="p-1.5 rounded-full hover:bg-white/5 text-gray-400 hover:text-white transition-all" title="Settings">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Display Section -->
+                <div class="mb-5 p-4 rounded-2xl border border-white/5 bg-black/40 shadow-inner relative overflow-hidden flex flex-col justify-end min-h-[96px] text-right font-digital select-text">
+                    <!-- Top row: Expression formula -->
+                    <div id="display-expr" class="text-white/40 text-sm tracking-wide break-all truncate select-none h-6 overflow-hidden"></div>
+                    <!-- Bottom row: Current Input/Result -->
+                    <div class="flex items-center justify-end relative h-10 select-all">
+                        <div id="display-main" class="text-3xl text-brand-primary font-bold tracking-normal break-all max-w-full origin-right transition-all">0</div>
+                        <span id="display-cursor" class="w-0.5 h-7 bg-brand-primary ml-1 shadow-[0_0_8px_#00E5FF] animate-[blink_0.8s_infinite] self-center"></span>
+                    </div>
+                </div>
+                
+                <!-- Memory Functions Bar -->
+                <div class="grid grid-cols-5 gap-2 mb-4 text-[10px] font-bold tracking-widest text-white/60">
+                    <button class="mem-btn hover:text-brand-primary py-1.5 rounded-lg border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] transition-all">MC</button>
+                    <button class="mem-btn hover:text-brand-primary py-1.5 rounded-lg border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] transition-all">MR</button>
+                    <button class="mem-btn hover:text-brand-primary py-1.5 rounded-lg border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] transition-all">M+</button>
+                    <button class="mem-btn hover:text-brand-primary py-1.5 rounded-lg border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] transition-all">M-</button>
+                    <button class="mem-btn hover:text-brand-primary py-1.5 rounded-lg border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] transition-all">MS</button>
+                </div>
+                
+                <!-- Layout tabs (Basic vs. Scientific) -->
+                <div class="flex border-b border-white/10 mb-4 text-xs font-semibold relative z-10 text-white/50">
+                    <button id="tab-basic-btn" class="flex-1 pb-2 border-b-2 border-brand-primary text-white tracking-wider uppercase">Basic / Advanced</button>
+                    <button id="tab-sci-btn" class="flex-1 pb-2 border-b-2 border-transparent hover:text-white tracking-wider uppercase">Scientific / Trig</button>
+                </div>
+                
+                <!-- Tabs Content Wrapper -->
+                <div class="relative overflow-hidden min-h-[300px]">
+                    
+                    <!-- TAB 1: BASIC & ADVANCED PANEL -->
+                    <div id="panel-basic" class="grid grid-cols-4 gap-3 absolute w-full transition-all duration-300">
+                        <button class="calc-btn danger" data-val="AC">AC</button>
+                        <button class="calc-btn action" data-val="C"><i data-lucide="delete" class="w-4 h-4 mx-auto"></i></button>
+                        <button class="calc-btn action" data-val="(">(</button>
+                        <button class="calc-btn action" data-val=")">)</button>
+                        
+                        <button class="calc-btn advanced" data-val="sqrt">√</button>
+                        <button class="calc-btn advanced" data-val="^">x<sup>y</sup></button>
+                        <button class="calc-btn advanced" data-val="%">mod</button>
+                        <button class="calc-btn action" data-val="÷">/</button>
+                        
+                        <button class="calc-btn num" data-val="7">7</button>
+                        <button class="calc-btn num" data-val="8">8</button>
+                        <button class="calc-btn num" data-val="9">9</button>
+                        <button class="calc-btn action" data-val="×">*</button>
+                        
+                        <button class="calc-btn num" data-val="4">4</button>
+                        <button class="calc-btn num" data-val="5">5</button>
+                        <button class="calc-btn num" data-val="6">6</button>
+                        <button class="calc-btn action" data-val="-">-</button>
+                        
+                        <button class="calc-btn num" data-val="1">1</button>
+                        <button class="calc-btn num" data-val="2">2</button>
+                        <button class="calc-btn num" data-val="3">3</button>
+                        <button class="calc-btn action" data-val="+">+</button>
+                        
+                        <button class="calc-btn num" data-val="0">0</button>
+                        <button class="calc-btn num" data-val=".">.</button>
+                        <button class="calc-btn advanced" data-val="pi">π</button>
+                        <button class="calc-btn success" data-val="=">=</button>
+                    </div>
+                    
+                    <!-- TAB 2: SCIENTIFIC PANEL -->
+                    <div id="panel-sci" class="grid grid-cols-4 gap-3 absolute w-full translate-x-full opacity-0 pointer-events-none transition-all duration-300">
+                        <button class="calc-btn sci" data-val="sin(">sin</button>
+                        <button class="calc-btn sci" data-val="cos(">cos</button>
+                        <button class="calc-btn sci" data-val="tan(">tan</button>
+                        <button class="calc-btn sci" data-val="cot(">cot</button>
+                        
+                        <button class="calc-btn sci" data-val="sec(">sec</button>
+                        <button class="calc-btn sci" data-val="cosec(">cosec</button>
+                        <button class="calc-btn sci" data-val="asin(">asin</button>
+                        <button class="calc-btn sci" data-val="acos(">acos</button>
+                        
+                        <button class="calc-btn sci" data-val="atan(">atan</button>
+                        <button class="calc-btn sci" data-val="log(">log</button>
+                        <button class="calc-btn sci" data-val="ln(">ln</button>
+                        <button class="calc-btn sci" data-val="abs(">abs</button>
+                        
+                        <button class="calc-btn sci" data-val="cbrt(">³√</button>
+                        <button class="calc-btn sci" data-val="fact(">x!</button>
+                        <button class="calc-btn sci" data-val="e">e</button>
+                        <button class="calc-btn sci" data-val="**2">x²</button>
+                        
+                        <button class="calc-btn sci" data-val="**3">x³</button>
+                        <button class="calc-btn sci" data-val="*100%">%</button>
+                        <button class="calc-btn num font-bold text-sm bg-white/10 hover:bg-white/20 border-white/20" data-val="deg-rad-switch">R/D</button>
+                        <button class="calc-btn success" data-val="=">=</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT DRAWER: HISTORY DRAWER -->
+    <div id="history-drawer" class="fixed top-0 right-0 h-full w-[380px] bg-black/80 backdrop-blur-2xl border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 p-6 flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="history" class="w-5 h-5 text-brand-primary"></i>
+                    <h2 class="text-lg font-bold tracking-wide">Calculation History</h2>
+                </div>
+                <button id="close-history-btn" class="p-1 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-all">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <!-- History Search Input -->
+            <div class="relative mb-4">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                </span>
+                <input type="text" id="history-search" class="w-full bg-white/5 border border-white/10 rounded-xl py-2 pl-9 pr-4 text-sm focus:outline-none focus:border-brand-primary/50 text-white transition-all placeholder:text-white/30" placeholder="Search calculations...">
+            </div>
+            
+            <!-- History List container -->
+            <div id="history-list" class="space-y-3 overflow-y-auto max-h-[calc(100vh-230px)] pr-2 custom-scrollbar">
+                <!-- Items loaded dynamically -->
+                <div class="text-center text-white/40 py-8 text-sm">No calculations recorded.</div>
+            </div>
+        </div>
+        
+        <!-- Action buttons inside History Drawer -->
+        <div class="pt-4 border-t border-white/10 flex flex-col gap-3">
+            <div class="flex gap-2">
+                <button id="export-pdf-btn" class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-red-400"></i> PDF
+                </button>
+                <button id="export-csv-btn" class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-green-400"></i> CSV
+                </button>
+                <button id="export-json-btn" class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-blue-400"></i> JSON
+                </button>
+            </div>
+            <button id="clear-all-history-btn" class="w-full bg-red-600/20 hover:bg-red-600/40 border border-red-500/20 hover:border-red-500/40 text-red-200 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Clear All History
+            </button>
+        </div>
+    </div>
+
+    <!-- LEFT DRAWER: STATISTICS / REPORT DRAWER -->
+    <div id="stats-drawer" class="fixed top-0 left-0 h-full w-[380px] bg-black/80 backdrop-blur-2xl border-r border-white/10 z-50 transform -translate-x-full transition-transform duration-300 p-6 flex flex-col justify-between overflow-y-auto custom-scrollbar">
+        <div class="space-y-6">
+            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5 text-brand-secondary"></i>
+                    <h2 class="text-lg font-bold tracking-wide">Calculation Analytics</h2>
+                </div>
+                <button id="close-stats-btn" class="p-1 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-all">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <!-- Micro KPIs -->
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white/5 border border-white/5 p-3 rounded-2xl">
+                    <div class="text-[10px] text-white/40 font-bold uppercase tracking-wider mb-1">Calculations</div>
+                    <div id="stat-total" class="text-xl font-bold font-digital text-brand-primary">0</div>
+                </div>
+                <div class="bg-white/5 border border-white/5 p-3 rounded-2xl">
+                    <div class="text-[10px] text-white/40 font-bold uppercase tracking-wider mb-1">Favorites</div>
+                    <div id="stat-favs" class="text-xl font-bold font-digital text-pink-400">0</div>
+                </div>
+                <div class="bg-white/5 border border-white/5 p-3 rounded-2xl">
+                    <div class="text-[10px] text-white/40 font-bold uppercase tracking-wider mb-1">Pinned</div>
+                    <div id="stat-pinned" class="text-xl font-bold font-digital text-yellow-400">0</div>
+                </div>
+            </div>
+
+            <div class="bg-white/5 border border-white/5 p-4 rounded-2xl relative overflow-hidden">
+                <div class="text-xs text-white/50 mb-1">Most Active Operator</div>
+                <div class="flex items-baseline gap-2">
+                    <div id="stat-fav-op" class="text-lg font-bold text-brand-secondary">-</div>
+                    <div id="stat-fav-op-count" class="text-xs text-white/40">(0 runs)</div>
+                </div>
+            </div>
+
+            <!-- Glowing Area Graph (7-Day usage) -->
+            <div class="bg-white/5 border border-white/5 p-4 rounded-2xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-semibold tracking-wider uppercase text-white/60">Weekly Usage Trend</h3>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-brand-primary/10 text-brand-primary border border-brand-primary/20">7 Days</span>
+                </div>
+                <!-- Line Chart SVG container -->
+                <div class="h-32 flex items-center justify-center relative" id="usage-chart-container">
+                    <svg id="usage-svg" class="w-full h-full" viewBox="0 0 300 120">
+                        <defs>
+                            <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.4"></stop>
+                                <stop offset="100%" stop-color="#00E5FF" stop-opacity="0.0"></stop>
+                            </linearGradient>
+                        </defs>
+                        <path id="chart-area" d="" fill="url(#chart-grad)"></path>
+                        <path id="chart-line" d="" fill="none" stroke="#00E5FF" stroke-width="2.5" filter="drop-shadow(0px 2px 4px rgba(0, 229, 255, 0.4))"></path>
+                        <g id="chart-dots" class="cursor-pointer"></g>
+                        <g id="chart-labels" class="text-[9px] fill-white/40"></g>
+                    </svg>
+                    <div id="chart-tooltip" class="absolute bg-black/90 border border-white/10 px-2 py-1 rounded text-[10px] hidden pointer-events-none z-10"></div>
+                </div>
+            </div>
+
+            <!-- Operator usage distribution -->
+            <div class="bg-white/5 border border-white/5 p-4 rounded-2xl space-y-3">
+                <h3 class="text-xs font-semibold tracking-wider uppercase text-white/60">Operator Distribution</h3>
+                <div id="operator-list" class="space-y-2.5">
+                    <div class="text-xs text-white/40 text-center py-4">No operations recorded yet.</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="pt-4 border-t border-white/10 text-[10px] text-white/30 text-center">
+            3D Smart Calculator Statistics • Data stored locally & synced
+        </div>
+    </div>
+
+    <!-- SETTINGS PANEL DIALOG -->
+    <div id="settings-dialog" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-black/80 backdrop-blur-2xl border border-white/10 w-[340px] rounded-3xl p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5 text-brand-primary"></i>
+                    <h3 class="font-bold">Settings</h3>
+                </div>
+                <button id="close-settings-btn-modal" class="p-1 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-all">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- Theme Option -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-sm font-semibold">Theme Mode</div>
+                        <div class="text-[10px] text-white/40">Switch dark & light visual presets</div>
+                    </div>
+                    <button id="theme-toggle" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-white/10 focus:outline-none">
+                        <span class="sr-only">Toggle Theme</span>
+                        <span id="theme-toggle-dot" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-brand-primary shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+                    </button>
+                </div>
+                
+                <!-- Voice feedback volume -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-sm font-semibold">Voice Feedback</div>
+                        <div class="text-[10px] text-white/40">Read out results via SpeechSynthesizer</div>
+                    </div>
+                    <button id="voice-synth-toggle" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-brand-primary/50 focus:outline-none">
+                        <span class="sr-only">Toggle Synth</span>
+                        <span id="voice-synth-dot" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-brand-primary shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+                    </button>
+                </div>
+                
+                <!-- Screen reader focus indicator -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-sm font-semibold">High Contrast Mode</div>
+                        <div class="text-[10px] text-white/40">Enhanced visibility and button outlines</div>
+                    </div>
+                    <button id="contrast-toggle" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-white/10 focus:outline-none">
+                        <span class="sr-only">Toggle Contrast</span>
+                        <span id="contrast-toggle-dot" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-brand-primary shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+                    </button>
+                </div>
+
+                <!-- Info link about calculator -->
+                <div class="pt-4 border-t border-white/5 text-center text-xs text-white/50">
+                    <button id="about-btn" class="hover:underline text-brand-primary font-semibold">About 3D Smart Calculator</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT SECTION DIALOG -->
+    <div id="about-dialog" class="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-black/85 backdrop-blur-2xl border border-white/10 w-[360px] rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="text-center space-y-2">
+                <i data-lucide="cpu" class="w-12 h-12 text-brand-primary mx-auto animate-pulse"></i>
+                <h3 class="text-xl font-bold tracking-wider font-digital text-brand-primary">3D SMART CALCULATOR</h3>
+                <p class="text-[10px] text-brand-secondary font-bold uppercase tracking-widest">Version 2.0.0 (Futuristic Edition)</p>
+            </div>
+            
+            <div class="text-xs text-white/70 space-y-2 leading-relaxed">
+                <p>A premium, spatial-focused calculator app inspired by hardware design concepts (Apple Vision Pro & Windows 11 Fluent). Built with a secure Python/SQLite analytics backend and fully rendered 3D particles on the frontend.</p>
+                <p class="font-semibold text-white">Features:</p>
+                <ul class="list-disc pl-4 space-y-1 text-white/60">
+                    <li>3D starfield canvas background (Three.js)</li>
+                    <li>Interactive physical card mouse tilt (GSAP)</li>
+                    <li>Secure backend formula parser (AST syntax validator)</li>
+                    <li>Speech Recognition & TTS synthesis voice loop</li>
+                    <li>Interactive usage charts & search dashboards</li>
+                </ul>
+            </div>
+            
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[10px] text-white/40">
+                <span>Designed for modern platforms</span>
+                <button id="close-about-btn" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold transition-all">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen overlay for Voice Input feedback -->
+    <div id="voice-overlay" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-black/90 border border-brand-primary/20 backdrop-blur-xl px-6 py-3 rounded-full flex items-center gap-3 shadow-[0_0_20px_rgba(0,229,255,0.15)] z-[100] translate-y-24 opacity-0 transition-all duration-300">
+        <div class="relative w-3 h-3 flex items-center justify-center">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-primary opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-primary"></span>
+        </div>
+        <span id="voice-text" class="text-xs font-semibold text-brand-primary tracking-wide">Listening for calculations...</span>
+    </div>
+
+    <!-- Custom CSS Scrollbar style -->
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+    
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>

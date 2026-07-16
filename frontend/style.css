@@ -1,0 +1,299 @@
+/* Custom CSS for 3D Smart Calculator */
+
+/* Custom Animations */
+@keyframes blink {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-8px) rotate(0.5deg); }
+    100% { transform: translateY(0px) rotate(0deg); }
+}
+
+/* Floating animation applied on idle state */
+#calculator-card-wrapper.floating {
+    animation: float 6s ease-in-out infinite;
+}
+
+/* Base Body settings */
+body {
+    background-color: #050816;
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(123, 97, 255, 0.05) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(0, 229, 255, 0.05) 0px, transparent 50%);
+}
+
+/* Glassmorphism Styles */
+#calculator-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(25px) saturate(180%);
+    -webkit-backdrop-filter: blur(25px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        inset 0 1px 1px rgba(255, 255, 255, 0.1),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+    transition: box-shadow 0.5s ease;
+}
+
+#calculator-card:hover {
+    box-shadow: 
+        0 25px 60px rgba(0, 229, 255, 0.1),
+        inset 0 1px 2px rgba(255, 255, 255, 0.15);
+}
+
+/* Button 3D & Glow Aesthetics */
+.calc-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    overflow: hidden;
+    cursor: pointer;
+    
+    /* 3D Border & Shadow */
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 
+        0 4px 6px rgba(0, 0, 0, 0.3),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08),
+        inset 0 -2px 0px rgba(0, 0, 0, 0.2);
+}
+
+/* Base button hover scale */
+.calc-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+}
+
+/* Active press compression */
+.calc-btn:active, .calc-btn.pressed {
+    transform: translateY(2px) scale(0.97) !important;
+    box-shadow: 
+        0 1px 2px rgba(0, 0, 0, 0.5),
+        inset 0 1px 1px rgba(255, 255, 255, 0.02),
+        inset 0 2px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Color Categories styling */
+
+/* 1. Numbers Buttons */
+.calc-btn.num {
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+.calc-btn.num:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    border-color: rgba(0, 229, 255, 0.3);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.15), 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 2. Operations / Actions Buttons */
+.calc-btn.action {
+    background: rgba(123, 97, 255, 0.08);
+    color: #7B61FF;
+    border-color: rgba(123, 97, 255, 0.15);
+}
+.calc-btn.action:hover {
+    background: rgba(123, 97, 255, 0.18);
+    border-color: rgba(123, 97, 255, 0.4);
+    box-shadow: 0 0 15px rgba(123, 97, 255, 0.3), 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 3. Advanced functions */
+.calc-btn.advanced {
+    background: rgba(0, 229, 255, 0.06);
+    color: #00E5FF;
+    border-color: rgba(0, 229, 255, 0.12);
+}
+.calc-btn.advanced:hover {
+    background: rgba(0, 229, 255, 0.15);
+    border-color: rgba(0, 229, 255, 0.4);
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.3), 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 4. Scientific tab buttons */
+.calc-btn.sci {
+    background: rgba(255, 255, 255, 0.02);
+    color: #7B61FF;
+    border-color: rgba(123, 97, 255, 0.1);
+}
+.calc-btn.sci:hover {
+    background: rgba(123, 97, 255, 0.12);
+    border-color: rgba(123, 97, 255, 0.3);
+    box-shadow: 0 0 12px rgba(123, 97, 255, 0.25), 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 5. Equals / Success Button */
+.calc-btn.success {
+    background: linear-gradient(135deg, #00E5FF, #7B61FF);
+    color: #050816;
+    border: none;
+    font-weight: 700;
+    box-shadow: 
+        0 4px 15px rgba(0, 229, 255, 0.3),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.3);
+}
+.calc-btn.success:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 
+        0 6px 20px rgba(0, 229, 255, 0.5),
+        0 0 15px rgba(123, 97, 255, 0.4),
+        inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+/* 6. AC / Clear Button */
+.calc-btn.danger {
+    background: rgba(239, 68, 68, 0.08);
+    color: #EF4444;
+    border-color: rgba(239, 68, 68, 0.2);
+}
+.calc-btn.danger:hover {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.4);
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.3), 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Click Ripple Container */
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: ripple-animation 0.6s linear;
+    background-color: rgba(255, 255, 255, 0.25);
+    pointer-events: none;
+}
+@keyframes ripple-animation {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Dynamic active modes focus state */
+button:focus-visible {
+    outline: 2px solid #00E5FF;
+    outline-offset: 2px;
+}
+
+/* Accessibility High Contrast overrides */
+body.high-contrast {
+    background-image: none !important;
+    background-color: #000000 !important;
+}
+body.high-contrast #calculator-card {
+    background: #0d0d0d !important;
+    border: 2px solid #FFFFFF !important;
+}
+body.high-contrast .calc-btn {
+    background: #1a1a1a !important;
+    border: 2px solid #FFFFFF !important;
+    color: #FFFFFF !important;
+}
+body.high-contrast .calc-btn.success {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+}
+
+/* Adaptive Display Text Auto-sizing classes */
+.text-size-lg { font-size: 1.875rem; line-height: 2.25rem; }
+.text-size-md { font-size: 1.5rem; line-height: 2rem; }
+.text-size-sm { font-size: 1.25rem; line-height: 1.75rem; }
+.text-size-xs { font-size: 1rem; line-height: 1.5rem; }
+
+/* Light Mode Overrides */
+body.light-mode {
+    background-color: #f1f5f9 !important;
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(123, 97, 255, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(0, 229, 255, 0.08) 0px, transparent 50%) !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #calculator-card {
+    background: rgba(255, 255, 255, 0.45) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 
+        0 20px 40px rgba(15, 23, 42, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+}
+
+body.light-mode #display-expr {
+    color: rgba(15, 23, 42, 0.4) !important;
+}
+
+body.light-mode #display-main {
+    color: #7B61FF !important; /* Premium brand purple */
+}
+
+body.light-mode .calc-btn.num {
+    background: rgba(15, 23, 42, 0.03) !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+body.light-mode .calc-btn.num:hover {
+    background: rgba(15, 23, 42, 0.07) !important;
+    border-color: rgba(123, 97, 255, 0.3) !important;
+    box-shadow: 0 0 10px rgba(123, 97, 255, 0.15) !important;
+}
+
+body.light-mode #history-drawer, 
+body.light-mode #stats-drawer {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+body.light-mode #history-drawer h2,
+body.light-mode #stats-drawer h2,
+body.light-mode #history-drawer h3,
+body.light-mode #stats-drawer h3,
+body.light-mode #history-drawer label,
+body.light-mode #stats-drawer label,
+body.light-mode #history-drawer span,
+body.light-mode #stats-drawer span {
+    color: #0f172a !important;
+}
+
+body.light-mode .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light-mode #history-search {
+    background: rgba(0, 0, 0, 0.03) !important;
+    color: #0f172a !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light-mode #history-search::placeholder {
+    color: rgba(0, 0, 0, 0.3) !important;
+}
+
+body.light-mode #close-history-btn, 
+body.light-mode #close-stats-btn {
+    color: #475569 !important;
+}
+
+body.light-mode #settings-dialog > div,
+body.light-mode #about-dialog > div {
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    color: #0f172a !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light-mode #settings-dialog h3,
+body.light-mode #about-dialog h3,
+body.light-mode #settings-dialog div,
+body.light-mode #about-dialog p,
+body.light-mode #about-dialog ul {
+    color: #0f172a !important;
+}
+
